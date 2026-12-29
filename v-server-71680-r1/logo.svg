@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="598" height="82" viewBox="0 0 598 82" fill="none">
+  <title>GamesTech</title>
+  <defs>
+    <linearGradient id="glass" x1="0" x2="0" y1="0" y2="1">
+      <stop stop-color="#fff" stop-opacity=".85"/><stop offset=".18" stop-color="#fff" stop-opacity=".05"/>
+      <stop offset=".66" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".44"/>
+    </linearGradient>
+    <linearGradient id="spectrum" gradientUnits="userSpaceOnUse" x1="2" x2="593">
+      <stop stop-color="#438eff"/><stop offset=".128" stop-color="#68caff"/>
+      <stop offset=".188" stop-color="#ff7367"/><stop offset=".285" stop-color="#ff9062"/>
+      <stop offset=".367" stop-color="#ffcb5b"/><stop offset=".467" stop-color="#ffe191"/>
+      <stop offset=".578" stop-color="#44ec9d"/><stop offset=".718" stop-color="#46e6bd"/>
+      <stop offset=".84" stop-color="#55ccff"/><stop offset="1" stop-color="#619dff"/>
+    </linearGradient>
+    <path id="letters" d="M56 19A28 28 0 0 0 7 37V46Q7 74 34 74Q57 74 57 53V42H32
+       M74 76L100 8H105L131 76M94 54H118
+       M149 76V33M149 8L178 46L207 8M207 33V76
+       M229 9H277M229 41H270M229 45V73H277
+       M341 9H312Q294 9 294 25T312 41H324Q342 41 342 57T324 73H294
+       M359 9H417M388 19V76
+       M432 9H480M432 41H473M432 45V73H480
+       M542 17Q535 8 521 8Q496 8 496 36V46Q496 74 521 74Q535 74 542 65
+       M560 6V76M591 6V76M571 41H588"/>
+  </defs>
+  <g stroke-width="10" stroke-linejoin="round">
+    <use href="#letters" stroke="url(#spectrum)"/>
+    <use href="#letters" stroke="url(#glass)" stroke-width="8"/>
+  </g>
+</svg>
