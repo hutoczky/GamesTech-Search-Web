@@ -1,0 +1,36 @@
+"use strict";
+window.gamesTechEdition=(()=>{
+  let worker,serial=0;
+  const requests=new Map();
+  function fail(){
+    worker?.terminate();worker=null;
+    for(const r of requests.values())r.reject(Error("503"));
+    requests.clear();
+  }
+  function run(query,signal){
+    if(!worker){
+      worker=new Worker("./worker.mjs",{type:"module"});
+      worker.onerror=fail;
+      worker.onmessage=({data:{id,result,error}})=>{
+        const req=requests.get(id);
+        if(!req)return;
+        if(error)req.reject(Error(error));else req.resolve(result);
+      };
+    }
+    const id=++serial;
+    let timer,onAbort;
+    return new Promise((resolve,reject)=>{
+      requests.set(id,{resolve,reject});
+      timer=setTimeout(fail,30000);
+      onAbort=()=>reject(new DOMException("Megszakítva","AbortError"));
+      if(signal?.aborted){onAbort();return;}
+      signal?.addEventListener("abort",onAbort,{once:true});
+      worker.postMessage({id,query});
+    }).finally(()=>{
+      clearTimeout(timer);
+      requests.delete(id);
+      signal?.removeEventListener("abort",onAbort);
+    });
+  }
+  return {stats:()=>run(null),search:run};
+})();
