@@ -9,9 +9,9 @@
   <link rel="stylesheet" href="./style.css">
   <meta name="robots" content="noindex,nofollow">
   <meta name="referrer" content="no-referrer">
-  <script defer src="./vauto-1c4a756998d33c4dc339/edition.js"></script>
-  <script defer src="./vauto-1c4a756998d33c4dc339/app.js"></script>
-</head>
+  <script defer src="./vauto-bbb2bc2682319f056b05/edition.js"></script>
+  <script defer src="./vauto-bbb2bc2682319f056b05/app.js"></script>
+<style>#liveHits{list-style:none;padding:0;margin:0;max-width:810px}#liveHits li{padding:1.15em 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}#liveHits h3{margin:.16em 0;font-weight:550;font-size:clamp(1.2rem,2vw,1.45rem);line-height:1.35}#liveHits a{text-decoration:none}#liveHits a:hover{text-decoration:underline}#liveHits p{margin:0;color:var(--text);line-height:1.6}#liveHits small,#liveStatus{color:var(--soft);font-size:.9rem}#liveHits .address{color:var(--soft);font-size:.89rem}#liveHits .address strong{color:var(--text);font-weight:550}#liveHits .address bdi{margin-left:.35em}#liveResultToggle{color:var(--cyan);min-height:44px}#liveConsent button{min-height:44px;margin-right:1em}#liveConsent a{color:var(--cyan)}</style></head>
 <body class="edition">
   <svg aria-hidden="true" class="icons" xmlns="http://www.w3.org/2000/svg">
     <defs>
@@ -57,6 +57,7 @@
           <button id="reset" type="button">Alaphelyzet</button>
         </div>
         <div class="actions">
+          <button type="button" id="liveToggle" aria-pressed="false" hidden>Élő webkeresés: KI</button>
           <button type="submit" class="primary">Keresés</button>
           <button type="button" id="explore" title="Böngészés keresőkifejezés nélkül">Index böngészése</button>
         </div>
@@ -74,13 +75,14 @@
       </div>
       <div class="options">
         <small hidden id="local">Wikipédia-részletek · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a> · Wikidata-fogalomadatok · <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noreferrer">CC0</a> · MDN címadat, Mozilla Contributors · <a href="https://creativecommons.org/licenses/by-sa/2.5/" target="_blank" rel="noreferrer">CC BY-SA 2.5</a></small>
-        <button id="translationView" aria-pressed="true" hidden>Magyar fordítás bekapcsolva</button>
+        <button id="liveResultToggle" aria-pressed="false" hidden>Élő webkeresés: KI</button><button id="translationView" aria-pressed="true" hidden>Magyar fordítás bekapcsolva</button>
       </div>
       <button id="clearFilter" type="button" hidden></button>
       <p id="correction" hidden></p>
       <ol id="hits"></ol>
-      <div id="empty" hidden><h3>Nincs találat</h3><p>Próbálj rövidebb szót, vagy állítsd vissza a szűrőket.</p><button id="allDocs">Teljes index</button></div>
+      <div id="empty" hidden><h3>Nincs találat a saját indexben</h3><p>Próbálj rövidebb szót, vagy állítsd vissza a szűrőket.</p><button id="allDocs">Teljes index</button></div>
       <nav id="pager" aria-label="Lapozás"></nav>
+      <section id="liveResults" hidden aria-labelledby="liveTitle"><div class="resultHead"><h2 id="liveTitle">Élő webes találatok</h2><p id="liveStatus" role="status"></p></div><p><small>Forrás: <a href="https://mwmbl.org/" target="_blank" rel="noreferrer">Mwmbl</a> · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noreferrer">CC BY-NC-SA 4.0</a> · díjmentes, korlátozott élő lekérdezés</small></p><ol id="liveHits" class="hybrid-hits" style="list-style:none;padding-left:0;max-width:810px"></ol></section>
     </section>
     <aside aria-label="A kereső állapota">
       <dl class="left">
@@ -88,7 +90,7 @@
         <div><dt>Index mérete</dt><dd id="count">—</dd></div>
       </dl>
       <dl class="right">
-        <div class="sourceBox"><dt>Források</dt><dd><button id="sourceMenu" aria-label="Források és oldalszámok" aria-haspopup="dialog"><span id="sources">—</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></svg></button></dd></div>
+        <div class="sourceBox"><dt>Lefedettség</dt><dd><button id="sourceMenu" aria-label="Lefedettség és indexelt webhelyek" aria-haspopup="dialog"><span id="sources">—</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></svg></button></dd></div>
         <div><dt>Keresési idő</dt><dd id="speed">—</dd></div>
       </dl>
     </aside>
@@ -96,10 +98,11 @@
   </main>
   <dialog id="catalog" aria-labelledby="domainsTitle">
     <button class="icon" id="closeCatalog" aria-label="Forráslista bezárása"><svg><use href="#cross"/></svg></button>
-    <h2 id="domainsTitle">Indexelt források</h2>
-    <p>Válassz egy forrást az ott talált oldalak megtekintéséhez.</p>
+    <h2 id="domainsTitle">Lefedettség</h2>
+    <p>A saját indexben szereplő webhelyek. Ez nem a teljes internet lefedettsége.</p><p id="benchmarkInfo">Mért célwebhely-találati arány: 10/24 (42%). A 2026. december 29-i minta 24 előre rögzített, különböző témájú keresésből állt; siker, ha a Mwmbl első 10 találatában szerepelt egy előre meghatározott célwebhely. Négy lekérdezés hálózati hibával zárult; ezek is beleszámítanak. Ez nem egy általános találati minőségi vagy internetlefedettségi százalék.</p>
     <div id="domainItems"></div>
   </dialog>
+  <dialog id="liveConsent" aria-labelledby="liveConsentTitle"><h2 id="liveConsentTitle">Élő webkeresés engedélyezése</h2><p>Ebben a munkamenetben az Összes nézet keresőkifejezését a független Mwmbl keresőhöz is elküldjük. A saját indexet továbbra is helyben keresed. Ez a díjmentes külső forrás korlátozott; nem a teljes web. <a href="https://developer.mwmbl.org/terms/" target="_blank" rel="noreferrer">Feltételek</a></p><button id="liveCancel" type="button">Mégsem</button><button id="liveAccept" type="button">Engedélyezem</button></dialog>
   <dialog id="about" aria-labelledby="aboutTitle">
     <button id="close" class="icon" aria-label="Bezárás"><svg><use href="#cross"/></svg></button>
     <h2 id="aboutTitle">GamesTech Search</h2>
