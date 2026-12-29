@@ -13,7 +13,7 @@ export const UA=BOT+'/0.1 (+https://hutoczky.github.io/GamesTech-Search-Web/)';
 const MAX_HTML=131072,MAX_ROBOTS=65536,DOMAIN_DEADLINE=12000,REQUEST_DEADLINE=4500,DNS_DEADLINE=2000;
 const DENY_TLD=/\.(?:local|internal|onion|test|invalid|example|localhost|arpa|lan|home|alt)$/i;
 const DENY_WORD=/(?:^|[.-])(?:adult|porn|porno|xxx|sex|casino|gambling|betting|malware|phishing|darknet|exploit|leak|private|internal|localhost)(?:[.-]|$)/i;
-export function publicDomain(s){return typeof s==='string'&&s.length<=253&&s===s.toLowerCase()&&/^[a-z0-9.-]+$/.test(s)&&s.includes('.')&&/[a-z]$/.test(s)&&!net.isIP(s)&&!DENY_TLD.test(s)&&!DENY_WORD.test(s)&&!/(?:pornhub|xvideos|xnxx|redtube|onlyfans|chaturbate|xhamster|youjizz|stakecasino)/i.test(s)&&s.split('.').every(p=>p.length>0&&p.length<=63&&!p.startsWith('-')&&!p.endsWith('-'));}
+export function publicDomain(s){return typeof s==='string'&&s.length<=253&&s===s.toLowerCase()&&/^[a-z0-9.-]+$/.test(s)&&s.includes('.')&&/[a-z]$/.test(s)&&!net.isIP(s)&&!/(?:^|\.)(?:example\.com|example\.net|example\.org)$/.test(s)&&!DENY_TLD.test(s)&&!DENY_WORD.test(s)&&!/(?:pornhub|xvideos|xnxx|redtube|onlyfans|chaturbate|xhamster|youjizz|stakecasino)/i.test(s)&&s.split('.').every(p=>p.length>0&&p.length<=63&&!p.startsWith('-')&&!p.endsWith('-'));}
 export function publicIP(s){
  const family=net.isIP(s);if(family===4){const [a,b,c]=s.split('.').map(Number);return !(a===0||a===10||a===127||a>=224||a===169&&b===254||a===172&&b>=16&&b<=31||a===192&&(b===168||b===0||b===88&&c===99)||a===100&&b>=64&&b<=127||a===198&&(b===18||b===19||b===51&&c===100)||a===203&&b===0&&c===113);}
  // Public global-unicast only; conservatively reject all special-purpose 2001:* and transitional 2002.
