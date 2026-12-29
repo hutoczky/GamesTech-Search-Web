@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="color-scheme" content="dark light">
   <title>GamesTech Search</title>
-  <link rel="icon" href="./logo.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./style.css">
+  <link rel="icon" href="./v-server-71680-r1/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./v-server-71680-r1/style.css">
   <meta name="robots" content="noindex,nofollow">
   <meta name="referrer" content="no-referrer">
-  <script defer src="./vauto-d6b4911f4f1ccbe87fbf/edition.js"></script>
-  <script defer src="./vauto-d6b4911f4f1ccbe87fbf/app.js"></script>
-<style>#liveDisclosure,#liveResultDisclosure,#liveStatus{color:var(--soft);font-size:.875rem;line-height:1.4;margin:.4em 0}#liveResultToggle{color:var(--cyan);min-height:44px}#liveResults{margin-top:.5em}</style><link rel="stylesheet" href="./vauto-d6b4911f4f1ccbe87fbf/topic-demo.css"><script defer src="./vauto-d6b4911f4f1ccbe87fbf/topic-demo.js"></script></head>
+  <script defer data-api="https://gamestech-search-api.netlify.app/" src="./v-server-71680-r1/edition.js"></script>
+  <script defer src="./v-server-71680-r1/app.js"></script>
+<style>#liveDisclosure,#liveResultDisclosure,#liveStatus{color:var(--soft);font-size:.875rem;line-height:1.4;margin:.4em 0}#liveResultToggle{color:var(--cyan);min-height:44px}#liveResults{margin-top:.5em}</style><link rel="stylesheet" href="./v-server-71680-r1/topic-demo.css"><script defer src="./v-server-71680-r1/topic-demo.js"></script></head>
 <body class="edition">
   <svg aria-hidden="true" class="icons" xmlns="http://www.w3.org/2000/svg">
     <defs>
@@ -41,7 +41,7 @@
   </header>
   <main>
     <section class="console" aria-label="GamesTech Search">
-      <h1><a href="./" id="home" aria-label="GamesTech Search – kezdőlap"><img src="./logo.svg" width="598" height="82" alt="GamesTech"><span><i>//</i> SEARCH</span></a></h1>
+      <h1><a href="./" id="home" aria-label="GamesTech Search – kezdőlap"><img src="./v-server-71680-r1/logo.svg" width="598" height="82" alt="GamesTech"><span><i>//</i> SEARCH</span></a></h1>
       <form id="search" role="search" autocomplete="off">
         <div class="bar">
           <button type="submit" class="icon" aria-label="Keresés indítása" title="Keresés"><svg><use href="#lens"/></svg></button>
@@ -64,10 +64,10 @@
       <p id="liveDisclosure" hidden></p>
       </form>
       <div id="suggest">
-        <p id="prompt">A saját webindex betöltése…</p>
+        <p id="prompt">Kapcsolódás a szerverindexhez…</p>
         <div id="examples"></div>
       </div>
-      <noscript>A kereséshez engedélyezd a JavaScriptet és a WebAssemblyt.</noscript>
+      <noscript>A felület használatához engedélyezd a JavaScriptet.</noscript>
     </section>
     <section id="results" aria-labelledby="summary" hidden>
       <div class="resultHead">
@@ -75,7 +75,7 @@
         <h2 tabindex="-1" id="summary"></h2>
       </div>
       <div class="options">
-        <small hidden id="local">Wikipédia-részletek · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a> · Wikidata-fogalomadatok · <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noreferrer">CC0</a> · MDN címadat, Mozilla Contributors · <a href="https://creativecommons.org/licenses/by-sa/2.5/" target="_blank" rel="noreferrer">CC BY-SA 2.5</a></small>
+        <small hidden id="local">Forrásjogok találatonként jelölve: Wikipédia CC BY-SA 4.0 · Wikidata CC0 · MDN CC BY-SA 2.5 · Mwmbl történeti CC BY-NC-SA 4.0</small>
         <button id="liveResultToggle" aria-pressed="false" hidden>Élő webkeresés: KI</button><button id="translationView" aria-pressed="true" hidden>Magyar fordítás bekapcsolva</button>
       </div>
       <p id="liveResultDisclosure" hidden></p>
@@ -110,10 +110,10 @@
     <button id="close" class="icon" aria-label="Bezárás"><svg><use href="#cross"/></svg></button>
     <h2 id="aboutTitle">GamesTech Search</h2>
     <p id="scope"></p>
-    <p>A GamesTech saját Rust motorral gyűjti és indexeli a szövegeket. Ez a kiadás csak a fenti gyűjteményben keres. A találatokat a szavak gyakorisága és helye szerint rendezi. A címben talált szavak többet érnek.</p>
+    <p>A lekérdezést a GamesTech szerverindex végzi. A saját index és a bekapcsolt külső forrás keresése egy közös találati listában jelenik meg. A külső index nem jelenti az oldalak aktuális elérhetőségének ellenőrzését. A találatokat a szavak gyakorisága és helye szerint rendezi. A címben talált szavak többet érnek.</p>
     <p>A keresés ékezet nélkül is működik. Négy betűtől hosszabb szóalakokat is keresünk. Pontos kifejezéshez használj idézőjelet, például <strong>"ötödik bolygó"</strong>. Egyetlen forráshoz írd be a <strong>site:hu.wikipedia.org</strong> szűrőt. A „Legújabb” az indexelés idejét követi.</p>
     <p>A <kbd>/</kbd> a keresőmezőre ugrik. A <kbd>↑</kbd> és a <kbd>↓</kbd> a javaslatok között lépked. Az <kbd>Esc</kbd> bezárja a javaslatokat, a szűrőket vagy visszavisz a kezdőlapra.</p>
-    <p id="translationHelp"></p><p><a href="./sqlite/LICENSE.md">SQLite WASM</a> · <a href="./notices/Crates.txt">Függőségek</a> · <a href="./notices/Rust-library.html">Rust</a></p>
+    <p id="translationHelp"></p><p>Szervertechnológia: <a href="https://sqlite.org/copyright.html" rel="noreferrer">SQLite</a> · <a href="https://github.com/nodejs/node/blob/main/LICENSE" rel="noreferrer">Node.js</a> · <a href="https://github.com/netlify/primitives" rel="noreferrer">Netlify Blobs (MIT)</a>.</p>
   </dialog>
 </body>
 </html>
