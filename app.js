@@ -74,8 +74,7 @@ async function refresh(){
       hu.format(stats.documents)+" indexelt oldal. A teljes internetnek csak a bejárt része kereshető.";
     if(edition){
       $("prompt").textContent=hu.format(stats.documents)+" rekord · "+stats.hosts.length+" forrás · "+stats.collected.slice(0,10);
-      $("scope").textContent="A saját index "+stats.documents+" valódi rekordot tartalmaz "+stats.hosts.length+" gépnévről: "+(stats.source_kinds?.wikipedia||0)+" Wikipédia-részlet (CC BY-SA 4.0) és "+(stats.source_kinds?.wikidata||0)+" Wikidata-fogalomadat (CC0), "+(stats.source_kinds?.mdn||0)+" MDN dokumentációs cím- és kategóriaadat (CC BY-SA 2.5; nem teljes szöveg). Utolsó gyűjtés: "+stats.collected+" UTC. A keresésed a böngésződben fut. Nem a teljes webet keresi.";
-      if(stats.index_fallback){$("prompt").textContent+=" · korábbi ellenőrzött index";$("scope").textContent+=" A kibővített index betöltése nem sikerült, a korábbi ellenőrzött snapshot működik.";}
+      $("scope").textContent="A saját index "+stats.documents+" valódi rekordot tartalmaz "+stats.hosts.length+" gépnévről: "+(stats.source_kinds?.wikipedia||0)+" Wikipédia-részlet (CC BY-SA 4.0) és "+(stats.source_kinds?.wikidata||0)+" Wikidata-fogalomadat (CC0). Utolsó gyűjtés: "+stats.collected+" UTC. A keresésed a böngésződben fut. Nem a teljes webet keresi.";
       $("translationHelp").textContent=stats.translated+" idegen nyelvű találathoz tartozik szerkesztett magyar fordítás. Az eredeti szöveget és a gyűjtéskori forrást is megnyithatod. Ha az eredeti szövegekben nincs találat, az Összes nézet idézőjel nélküli kereséskor a magyar fordításokat is ellenőrzi. A böngészőben csak a témaválasztást mentjük.";
     }
     if(stats.demo||edition){
@@ -84,7 +83,6 @@ async function refresh(){
       license.rel="noreferrer";
       $("scope").append(license);
       if(edition&&stats.source_kinds?.wikidata){const cc0=el("a"," · Wikidata CC0");cc0.href="https://creativecommons.org/publicdomain/zero/1.0/";cc0.rel="noreferrer";$("scope").append(cc0);}
-      if(edition&&stats.source_kinds?.mdn){const a=el("a"," · Mozilla Contributors, MDN CC BY-SA 2.5");a.href="https://creativecommons.org/licenses/by-sa/2.5/";a.rel="noreferrer";$("scope").append(a);}
     }
     $("examples").replaceChildren(...stats.examples.map(s=>button(s,()=>{input.value=s; changed(); search();})));
     options($("host"),stats.hosts,v=>v);
@@ -252,10 +250,10 @@ function resultItem(hit){
   heading.append(link);
   const excerpt=el("p",hit.snippet);
   const label=el("small",language(hit.lang)+" · "+(stats?.demo||edition?"Gyűjtve ":"Indexelve ")+hit.indexed.slice(0,10)+" · "+hit.reason);
-  if(edition && hit.source_kind){label.append(document.createTextNode(hit.source_kind==="wikidata"?" · Wikidata fogalomadat · CC0":hit.source_kind==="mdn"?" · MDN címadat · Mozilla Contributors · CC BY-SA 2.5":" · Wikipédia · CC BY-SA 4.0"));}
+  if(edition && hit.source_kind){label.append(document.createTextNode(hit.source_kind==="wikidata"?" · Wikidata fogalomadat · CC0":" · Wikipédia · CC BY-SA 4.0"));}
   if(edition && Number.isSafeInteger(hit.revision)){
     const ref=el("a","Forrásváltozat");
-    if(hit.source_kind==="mdn"){const src=new URL(hit.source_ref);if(src.origin!=="https://github.com"||!/^\/mdn\/content\/blob\/[0-9a-f]{40}\/files\/en-us\/web\//.test(src.pathname))throw Error("Invalid MDN provenance");ref.href=src.href;}else ref.href=new URL("/w/index.php?oldid="+hit.revision,url.origin).href;
+    ref.href=new URL("/w/index.php?oldid="+hit.revision,url.origin).href;
     ref.target="_blank";ref.rel="noopener noreferrer";
     label.append(document.createTextNode(" · "),ref);
   }
@@ -267,7 +265,6 @@ function resultItem(hit){
     link.lang=excerpt.lang=hit.lang;
   };
   if(hit.lang==="hu")return {row};
-  if(edition&&hit.source_kind==="mdn"&&!hit.translation){note.textContent="Eredeti angol címadat · Magyar fordítás még nincs";return {row};}
   if(!stats?.translation || !stats.translation_languages?.includes(hit.lang) || !translate){
     note.textContent=!translate?"Eredeti szöveg":"Eredeti szöveg · Magyar fordítás nem érhető el";
     return {row};
