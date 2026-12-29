@@ -1,0 +1,1 @@
+const log=document.getElementById('log');const w=new Worker('./probe-worker.mjs',{type:'module'});w.onmessage=e=>{log.textContent+='\n'+e.data;};w.onerror=e=>{log.textContent+='\nWorker failed: '+e.message;};
