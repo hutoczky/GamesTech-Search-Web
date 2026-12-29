@@ -1,9 +1,20 @@
-# GamesTech Search – webes előzetes (0.3.1)
+# GamesTech Search 0.3.2 – webes előzetes
 
-Önálló, magyar nyelvű kereső. A böngészőben futó Rust/WebAssembly lekérdezéstervező és SQLite FTS5 a saját, forrásjelölt indexből ad valódi találatokat. Nem küld lekérdezést a Google-nek, a Bingnek vagy külső keresési API-nak.
+A GamesTech saját Rust/WASM lekérdezéstervezővel és SQLite FTS5 adatbázissal, a böngészőben keres. Nem használ Google/Bing kereső-API-t, nem küldi a keresőkifejezéseket harmadik félnek. A webes terjesztés önálló, a teljes fejlesztési forrás privát.
 
-**Index (2026-12-29): 189 különböző valós forrás-URL, 5 domain.** Az eredeti 109 ténylegesen gyűjtött Wikipédia-dokumentumrészlet és 61 jelölt magyar fordítás mellé 80 magyar, forrásjelölt Wikidata-fogalomadat került. Az utóbbiak hivatalos, nyílt, CC0 strukturált adatfelületről származó címkék és leírások, nem teljes szövegű weboldalak. Minden rekord revíziója és forráslinkje megnyitható. E kiadás csak a publikált index határain belül keres; nem teljes internetes kereső, és a Google-lal szembeni elsőség nem mért. Az indexet ellenőrzött kiadások frissítik; a látogató böngészője nem jár be tetszőleges oldalakat. A fejlesztés alatt álló Common Crawl-integráció a jelen kiadásban még nem ad találatot.
+**Források: 10 312 rekord hat domainről.**
 
-A [Wikipédia szerkesztőinek](https://www.wikipedia.org/) rövidített részletei és fordításai a [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) licenc alatt használhatók. A [Wikidata strukturált adatai](https://www.wikidata.org/wiki/Wikidata:Data_access) [CC0](https://creativecommons.org/publicdomain/zero/1.0/) licencűek; a forrást és az adatfajtát külön jelöljük. A program függőségi licencei a `notices/` és `sqlite/LICENSE.md` alatt olvashatók. A publikus repozitórium csak a kész webes terjesztést tartalmazza; a teljes fejlesztési forrásprojekt külön és privát.
+- 109 rövidített Wikipédia-dokumentum, a Wikipédia szerkesztői, CC BY-SA 4.0, revízió és eredeti forrás minden találatnál.
+- 80 magyar Wikidata-fogalomadat, Wikidata szerkesztők, CC0, pontos revízióval.
+- 10 123 angol MDN webes dokumentációs cím- és kategóriaadat (nem teljes szöveg), Mozilla Contributors, [CC BY-SA 2.5](https://creativecommons.org/licenses/by-sa/2.5/), [hivatalos content-inventory](https://github.com/mdn/content-inventory) 0.2.20261229, [forráscommit](https://github.com/mdn/content/commit/b2fffe0449f6163d7fdb1d66e0169eab93b9c5f3). A frontmatter címeket és kategóriákat rendezett keresőmetaadatokká alakítottuk, az eredeti dokumentációs cím és forrásváltozat elérhető.
 
-95 valódi natív/WASM egyezési teszt, 189 külön URL ellenőrzése és négy Chromium viewport/subpath teszt sikeres. Nem tárolunk keresési naplókat; maga a keresés a böngészőben fut. A GitHub Pages szolgáltatás saját adatkezelési feltételei ettől függetlenül érvényesek.
+A korábbi 61 idegen nyelvű Wikipédia-részlethez jelölt magyar fordítás érhető el. Az MDN címadatai eredeti angol nyelvűek, nem állítunk nem létező fordítást. Ez nem teljes internetes kereső, a Common Crawl-felderítő hálózati hibája miatt még nem szolgáltatott ellenőrzött új találatot.
+
+A 7 553 024 bájtos SQLite FTS5 index SHA-256: `bd2090ce2b8ffdd6861280ccc21e7c5094a1bb5500a718ed1d3dd8f4b1952129`. Az 1 610 927 bájtos gzip-adatot négy, legfeljebb 512 KiB-os részben szállítjuk; a manifestben darabonként és a kitömörített adatra is SHA-256 ellenőrzés van. Az új worker az `v032d/index/` ellenőrzött snapshotot nyitja meg; ha az nem tölthető be, a korábbi 189 rekordos, SHA-256-tal ellenőrzött 0.3.1 `index.sqlite3` példányra vált, a korlátozott keresést jól láthatóan jelzi.
+
+Az SQLite és Rust-függőségek licencinformációi a `sqlite/` és `notices/` mappákban vannak. A böngészős kiadás GitHub Pages-en fut. Nincs feláras szolgáltatás vagy személyes számítógéptől való függés.
+
+
+Az éles diagnosztika során az HTTP vezetékes és dekódolt mérete eltért; a javított, SHA-256-tal ellenőrzött adatfolyam ezt kezeli.
+
+Az éles elkülönített kiadásban mind a 10 312 rekord betöltődött; a valós MDN találat és a magyar Adatbázis-fordítás keresése sikeres volt.
