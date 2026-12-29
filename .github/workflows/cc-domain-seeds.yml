@@ -1,0 +1,78 @@
+name: Bounded Common Crawl domain discovery
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/cc-domain-seeds.yml'
+permissions:
+  contents: read
+concurrency:
+  group: games-tech-domain-seeds
+  cancel-in-progress: false
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Fetch and parse bounded graph rank metadata
+        shell: bash
+        run: |
+          set -euo pipefail
+          work=$(mktemp -d)
+          trap 'rm -rf -- "$work"' EXIT
+          mkdir -p discovery-output
+          release=cc-main-2026-oct-nov-dec
+          url="https://data.commoncrawl.org/projects/hyperlinkgraph/$release/domain/$release-domain-ranks.txt.gz"
+          bytes=8388608
+          curl --proto '=https' --fail --silent --show-error --connect-timeout 10 --max-time 120 --range "0-$((bytes-1))" --max-filesize "$bytes" -D "$work/headers" "$url" -o "$work/prefix.gz"
+          test "$(wc -c < "$work/prefix.gz")" -eq "$bytes"
+          grep -Eiq '^content-range: bytes 0-8388607/[0-9]+' "$work/headers"
+          set +e
+          gzip -dc "$work/prefix.gz" 2>"$work/decoder.log" | head -c 67108864 > "$work/raw"
+          rc=${PIPESTATUS[0]}
+          set -e
+          test "$rc" -eq 0 || test "$rc" -eq 1 || test "$rc" -eq 141
+          node --input-type=module - "$work" "$release" "$url" <<'JS'
+          import fs from 'node:fs';
+          import crypto from 'node:crypto';
+          import {performance} from 'node:perf_hooks';
+          const [dir,release,url]=process.argv.slice(2);
+          const started=performance.now();
+          const raw=fs.readFileSync(dir+'/raw','utf8');
+          const lines=raw.split('\n'); if(!raw.endsWith('\n'))lines.pop();
+          const header=lines.shift()?.trim().split(/\s+/).map(s=>s.replace(/^#/,''))??[];
+          const rank=header.indexOf('harmonicc_pos'),name=header.findIndex(v=>v==='host_rev'||v==='domain_rev'),pr=header.indexOf('pr_pos');
+          if(rank<0||name<0||pr<0)throw Error('Unexpected published graph rank schema');
+          const seen=new Set(), seeds=[]; let parsed=0,invalid=0,lastRank=0;
+          for(const line of lines){
+            if(parsed>=50000)break;
+            if(!line.trim())continue;
+            parsed++;
+            const cols=line.trim().split(/\s+/);
+            const n=Number(cols[rank]),p=Number(cols[pr]);
+            if(!Number.isSafeInteger(n)||n<1||n<lastRank||!Number.isSafeInteger(p)||p<1)throw Error('Unordered or malformed ranking');
+            lastRank=n;
+            const reverse=cols[name]??'';
+            const domain=reverse.split('.').reverse().join('.').toLowerCase();
+            const labels=domain.split('.');
+            if(domain.length>253||labels.length<2||!labels.every(x=>/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(x))||!/[a-z]/.test(labels.at(-1))||/\.(?:local|localhost|test|invalid)$/.test(domain)){invalid++;continue;}
+            if(seen.has(domain))continue;
+            seen.add(domain);
+            seeds.push(JSON.stringify({domain,harmonicRank:n,pageRank:p,sourceRelease:release,kind:'historical-discovery-seed-not-verified-page'}));
+          }
+          if(parsed!==50000||seeds.length<45000)throw Error('Insufficient validated distinct seeds: '+parsed+'/'+seeds.length);
+          fs.writeFileSync('discovery-output/domain-seeds.jsonl',seeds.join('\n')+'\n');
+          fs.writeFileSync('discovery-output/summary.json',JSON.stringify({source:'Common Crawl Foundation Web Graph',sourceRelease:release,sourceUrl:url,terms:'https://www.commoncrawl.org/terms-of-use',compressedPrefixBytes:fs.statSync(dir+'/prefix.gz').size,compressedPrefixSha256:crypto.createHash('sha256').update(fs.readFileSync(dir+'/prefix.gz')).digest('hex'),decodedPrefixBytes:fs.statSync(dir+'/raw').size,parsedRankRows:parsed,distinctDiscoveryDomains:seeds.length,invalidRows:invalid,parserMs:Math.round(performance.now()-started),warning:'Historical graph nodes; not verified current websites, not search records; never count as indexed pages until source validation.'},null,2)+'\n');
+          JS
+          printf '%s\n' 'Common Crawl Web Graph domain discovery metadata only. No raw webpage content, live page claims, or coverage percentage. Source release and terms in summary.json. Do not serve these unverified seeds as search results.' > discovery-output/README.txt
+          (cd discovery-output; sha256sum domain-seeds.jsonl summary.json README.txt > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-commoncrawl-domain-seeds
+          path: discovery-output/
+          retention-days: 7
+          if-no-files-found: error
