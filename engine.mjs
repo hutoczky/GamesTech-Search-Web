@@ -25,10 +25,11 @@ export async function openIndex(sqlite, compiled, bytes) {
     const per_host=Object.fromEntries(db.selectArrays("SELECT host,count(*) FROM docs GROUP BY host ORDER BY host"));
     const languages=db.selectValues("SELECT DISTINCT lang FROM docs ORDER BY lang");
     const [documents,collected]=db.selectArray("SELECT count(*),max(indexed) FROM docs");
+    const source_kinds=Object.fromEntries(db.selectArrays("SELECT source_kind,count(*) FROM attribution GROUP BY source_kind"));
     const translated=db.selectValue("SELECT count(*) FROM attribution WHERE hu_title IS NOT NULL");
     const translation_languages=db.selectValues("SELECT DISTINCT lang FROM docs JOIN attribution ON doc=id WHERE hu_title IS NOT NULL ORDER BY lang");
     const examples=db.selectValues("SELECT title FROM docs WHERE lang='hu' AND title IN ('Budapest','Naprendszer','Hegedű','Adatbázis') ORDER BY id");
-    return {documents,collected,translated,hosts:Object.keys(per_host),per_host,languages,examples,translation:translated>0,translation_languages,edition:true};
+    return {documents,collected,translated,source_kinds,hosts:Object.keys(per_host),per_host,languages,examples,translation:translated>0,translation_languages,edition:true};
   }
   function search(query){
     const start=performance.now();
@@ -61,12 +62,12 @@ export async function openIndex(sqlite, compiled, bytes) {
       "(d.id IN (SELECT rowid FROM "+fts+" WHERE "+fts+" MATCH ?7)) DESC,"+
       "(instr(' '||d.title_key||' ',' '||?4||' ')>0) DESC,bm25("+fts+",6.0,1.0)";
     const rows=db.selectObjects(
-      "SELECT d.url,d.title,d.body AS snippet,d.lang,d.indexed,a.revision,a.hu_title,a.hu_text,d.spam,"+
+      "SELECT d.url,d.title,d.body AS snippet,d.lang,d.indexed,a.revision,a.source_kind,a.hu_title,a.hu_text,d.spam,"+
       "d.title_key=?4 AS exact,?7 AS expr,d.title_key<>'' AND d.title_key IN (?8,?9) AS stem FROM "+
       from()+" ORDER BY "+order+",d.url LIMIT ?5 OFFSET ?6",
       [q.expression,q.host,lang,q.title,5,(page-1)*5,q.exact_expression,...q.title_stems]);
-    const items=rows.map(({url,title,snippet,lang,indexed,revision,hu_title,hu_text,spam,exact,stem})=>({
-      url,title,snippet,lang,indexed,revision,
+    const items=rows.map(({url,title,snippet,lang,indexed,revision,source_kind,hu_title,hu_text,spam,exact,stem})=>({
+      url,title,snippet,lang,indexed,revision,source_kind,
       translation:hu_title?{title:hu_title,snippet:hu_text,edited:true}:null,
       reason:query.mode==="recent"?"Gyűjtési idő":browse?"Cím szerinti sorrend":
         fts==="translated"?"Egyezés a magyar fordításban":spam?"Ismétlődő kulcsszavak":

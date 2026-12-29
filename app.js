@@ -56,13 +56,13 @@ async function refresh(){
       stats=await reply.json();
     }
     connected(true);
-    $("count").textContent=hu.format(stats.documents)+" oldal";
+    $("count").textContent=hu.format(stats.documents)+(edition?" rekord":" oldal");
     $("sources").textContent=hu.format(stats.hosts.length)+" domain";
     $("domainItems").replaceChildren(...stats.hosts.map(host=>{
       const item=button("",()=>{
         $("catalog").close();reset();input.value="";changed();$("host").value=host;markFilters();search();
       });
-      item.append(el("span",host),el("span",hu.format(stats.per_host[host])+" oldal"));
+      item.append(el("span",host),el("span",hu.format(stats.per_host[host])+(edition?" rekord":" oldal")));
       return item;
     }));
     $("sourceMenu").disabled=!stats.hosts.length;
@@ -73,8 +73,8 @@ async function refresh(){
       "Bemutató mód. "+hu.format(stats.documents)+" magyar, angol és német Wikipédia-szócikkrészlet. CC BY-SA 4.0, rövidítve. Minden találat az eredeti oldalra vezet." :
       hu.format(stats.documents)+" indexelt oldal. A teljes internetnek csak a bejárt része kereshető.";
     if(edition){
-      $("prompt").textContent=hu.format(stats.documents)+" cikk · "+stats.hosts.length+" forrás · "+stats.collected.slice(0,10);
-      $("scope").textContent="A saját index "+stats.documents+" forrásjelölt szócikkrészletet tartalmaz "+stats.hosts.length+" Wikipédia-gépnévről. Az utolsó gyűjtés ideje "+stats.collected+" UTC. Ez egy időszakosan frissíthető, korlátozott webindex. A keresésed a böngésződben fut. A szövegek a Wikipédia szerkesztőitől származnak, rövidítve és részben fordítva.";
+      $("prompt").textContent=hu.format(stats.documents)+" rekord · "+stats.hosts.length+" forrás · "+stats.collected.slice(0,10);
+      $("scope").textContent="A saját index "+stats.documents+" valódi rekordot tartalmaz "+stats.hosts.length+" gépnévről: "+(stats.source_kinds?.wikipedia||0)+" Wikipédia-részlet (CC BY-SA 4.0) és "+(stats.source_kinds?.wikidata||0)+" Wikidata-fogalomadat (CC0). Utolsó gyűjtés: "+stats.collected+" UTC. A keresésed a böngésződben fut. Nem a teljes webet keresi.";
       $("translationHelp").textContent=stats.translated+" idegen nyelvű találathoz tartozik szerkesztett magyar fordítás. Az eredeti szöveget és a gyűjtéskori forrást is megnyithatod. Ha az eredeti szövegekben nincs találat, az Összes nézet idézőjel nélküli kereséskor a magyar fordításokat is ellenőrzi. A böngészőben csak a témaválasztást mentjük.";
     }
     if(stats.demo||edition){
@@ -82,6 +82,7 @@ async function refresh(){
       license.href="https://creativecommons.org/licenses/by-sa/4.0/";
       license.rel="noreferrer";
       $("scope").append(license);
+      if(edition&&stats.source_kinds?.wikidata){const cc0=el("a"," · Wikidata CC0");cc0.href="https://creativecommons.org/publicdomain/zero/1.0/";cc0.rel="noreferrer";$("scope").append(cc0);}
     }
     $("examples").replaceChildren(...stats.examples.map(s=>button(s,()=>{input.value=s; changed(); search();})));
     options($("host"),stats.hosts,v=>v);
@@ -249,6 +250,7 @@ function resultItem(hit){
   heading.append(link);
   const excerpt=el("p",hit.snippet);
   const label=el("small",language(hit.lang)+" · "+(stats?.demo||edition?"Gyűjtve ":"Indexelve ")+hit.indexed.slice(0,10)+" · "+hit.reason);
+  if(edition && hit.source_kind){label.append(document.createTextNode(hit.source_kind==="wikidata"?" · Wikidata fogalomadat · CC0":" · Wikipédia · CC BY-SA 4.0"));}
   if(edition && Number.isSafeInteger(hit.revision)){
     const ref=el("a","Forrásváltozat");
     ref.href=new URL("/w/index.php?oldid="+hit.revision,url.origin).href;
