@@ -21,6 +21,7 @@ export async function openIndex(sqlite, compiled, bytes) {
     if(!out)throw Error("400");
     return JSON.parse(decoder.decode(new Uint8Array(planner.memory.buffer,out,planner.length())));
   }
+  const sourceRef=db.selectArrays("PRAGMA table_info(attribution)").some(row=>row[1]==="source_ref")?"a.source_ref":"NULL AS source_ref";
   function stats(){
     const per_host=Object.fromEntries(db.selectArrays("SELECT host,count(*) FROM docs GROUP BY host ORDER BY host"));
     const languages=db.selectValues("SELECT DISTINCT lang FROM docs ORDER BY lang");
@@ -62,12 +63,12 @@ export async function openIndex(sqlite, compiled, bytes) {
       "(d.id IN (SELECT rowid FROM "+fts+" WHERE "+fts+" MATCH ?7)) DESC,"+
       "(instr(' '||d.title_key||' ',' '||?4||' ')>0) DESC,bm25("+fts+",6.0,1.0)";
     const rows=db.selectObjects(
-      "SELECT d.url,d.title,d.body AS snippet,d.lang,d.indexed,a.revision,a.source_kind,a.hu_title,a.hu_text,d.spam,"+
+      "SELECT d.url,d.title,d.body AS snippet,d.lang,d.indexed,a.revision,a.source_kind,"+sourceRef+",a.hu_title,a.hu_text,d.spam,"+
       "d.title_key=?4 AS exact,?7 AS expr,d.title_key<>'' AND d.title_key IN (?8,?9) AS stem FROM "+
       from()+" ORDER BY "+order+",d.url LIMIT ?5 OFFSET ?6",
       [q.expression,q.host,lang,q.title,5,(page-1)*5,q.exact_expression,...q.title_stems]);
-    const items=rows.map(({url,title,snippet,lang,indexed,revision,source_kind,hu_title,hu_text,spam,exact,stem})=>({
-      url,title,snippet,lang,indexed,revision,source_kind,
+    const items=rows.map(({url,title,snippet,lang,indexed,revision,source_kind,source_ref,hu_title,hu_text,spam,exact,stem})=>({
+      url,title,snippet,lang,indexed,revision,source_kind,source_ref,
       translation:hu_title?{title:hu_title,snippet:hu_text,edited:true}:null,
       reason:query.mode==="recent"?"Gyűjtési idő":browse?"Cím szerinti sorrend":
         fts==="translated"?"Egyezés a magyar fordításban":spam?"Ismétlődő kulcsszavak":

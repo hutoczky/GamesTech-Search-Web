@@ -1,9 +1,9 @@
 "use strict";
 window.gamesTechEdition=(()=>{
-  let worker,serial=0;
+  let worker,serial=0,initialized=false;
   const requests=new Map();
   function fail(){
-    worker?.terminate();worker=null;
+    worker?.terminate();worker=null;initialized=false;
     for(const r of requests.values())r.reject(Error("503"));
     requests.clear();
   }
@@ -14,14 +14,14 @@ window.gamesTechEdition=(()=>{
       worker.onmessage=({data:{id,result,error}})=>{
         const req=requests.get(id);
         if(!req)return;
-        if(error)req.reject(Error(error));else req.resolve(result);
+        if(error)req.reject(Error(error));else {initialized=true;req.resolve(result);}
       };
     }
     const id=++serial;
     let timer,onAbort;
     return new Promise((resolve,reject)=>{
       requests.set(id,{resolve,reject});
-      timer=setTimeout(fail,30000);
+      timer=setTimeout(fail,initialized?30000:90000);
       onAbort=()=>reject(new DOMException("Megszakítva","AbortError"));
       if(signal?.aborted){onAbort();return;}
       signal?.addEventListener("abort",onAbort,{once:true});
