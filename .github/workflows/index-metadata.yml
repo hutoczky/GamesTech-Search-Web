@@ -1,0 +1,29 @@
+name: Bounded public web metadata index
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/index-metadata.yml'
+      - 'indexing/**'
+permissions:
+  contents: read
+concurrency:
+  group: games-tech-metadata-index
+  cancel-in-progress: false
+jobs:
+  bounded-metadata:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: bash indexing/collect.sh indexing-output
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-domain-metadata
+          path: indexing-output/
+          retention-days: 7
+          if-no-files-found: error
