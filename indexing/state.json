@@ -1,6 +1,6 @@
 {
-  "prefix_mib": 32,
-  "previousVerifiedArtifact": 18174692695,
-  "previousVerifiedDomains": 25431,
+  "prefix_mib": 64,
+  "previousVerifiedArtifact": 18176336534,
+  "previousVerifiedDomains": 40237,
   "collection": "incremental bounded prefix, no full dump"
 }
