@@ -1,0 +1,84 @@
+name: Bounded Common Crawl homepage verification
+run-name: ${{ github.event_name == 'workflow_dispatch' && format('Homepage verifier cursor={0}', inputs.cursor) || github.event.head_commit.message }}
+on:
+  workflow_dispatch:
+    inputs:
+      cursor:
+        description: 'Next unused zero-based cursor, exact multiples of 50 (0-49950)'
+        required: true
+        type: string
+        default: '0'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/verify-homepages.yml'
+      - 'discovery/homepage-cursor.json'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: games-tech-commoncrawl-homepage-verifier
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Validate cursor and reject previously attempted batches
+        id: cursor
+        env:
+          CURSOR_INPUT: ${{ inputs.cursor }}
+          EVENT_NAME: ${{ github.event_name }}
+          PUSH_TITLE: ${{ github.event.head_commit.message }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          state_cursor=$(node -e 'const s=JSON.parse(require("fs").readFileSync("discovery/homepage-cursor.json"));if(s.seedArtifact!==18175609203||s.seedDigest!=="053460fc7190c309e988909d9970c1b720cd91ee1f5840fa71680b9a088f4a6c"||s.batchSize!==50||!Number.isSafeInteger(s.cursor))throw Error("state");console.log(s.cursor)')
+          if [[ "$EVENT_NAME" == push ]]; then
+            CURSOR="$state_cursor"
+            [[ "$PUSH_TITLE" == "Homepage verifier cursor=$CURSOR" ]]
+          else
+            CURSOR="$CURSOR_INPUT"
+            [[ "$CURSOR" == "$state_cursor" ]]
+          fi
+          [[ "$CURSOR" =~ ^(0|[1-9][0-9]{0,4})$ && "$RUN_ATTEMPT" == 1 ]]
+          (( CURSOR <= 49950 && CURSOR % 50 == 0 ))
+          gh api --paginate "repos/$GITHUB_REPOSITORY/actions/workflows/verify-homepages.yml/runs?per_page=100" --jq '.workflow_runs[]|[.id,.display_title,.status,.conclusion]|@tsv' > "$RUNNER_TEMP/gt-homepage-runs.tsv"
+          # Fail closed on ANY prior attempt: even a failed run may have contacted domains.
+          awk -F '\t' -v id="$RUN_ID" -v title="Homepage verifier cursor=$CURSOR" '$1!=id && $2==title {bad=1} END{exit bad?1:0}' "$RUNNER_TEMP/gt-homepage-runs.tsv"
+          if (( CURSOR > 0 )); then
+            awk -F '\t' -v title="Homepage verifier cursor=$((CURSOR-50))" '$2==title && $3=="completed" && $4=="success" {ok=1} END{exit ok?0:1}' "$RUNNER_TEMP/gt-homepage-runs.tsv"
+          fi
+          printf 'cursor=%s\n' "$CURSOR" >> "$GITHUB_OUTPUT"
+      - name: Retrieve exact historical discovery seed artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: verified-commoncrawl-domain-seeds
+          run-id: 52596960519
+          github-token: ${{ github.token }}
+          path: seed-input
+      - name: Verify fixed source manifest and run one bounded batch
+        env:
+          CURSOR: ${{ steps.cursor.outputs.cursor }}
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          cd seed-input
+          printf '%s  %s\n' 053460fc7190c309e988909d9970c1b720cd91ee1f5840fa71680b9a088f4a6c domain-seeds.jsonl 17c3f31b86b65f140ae5a53cee5d6a135f98cd4b139e12f68b120488b2a46895 summary.json 78b9fca9bef9700650b33ebea5205a9ff9004142cf5cabd6c1ce7a405c930bb9 README.txt | sha256sum -c -
+          cd ..
+          node discovery/verify-homepages.mjs seed-input/domain-seeds.jsonl "$CURSOR" 50 homepage-output
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-homepage-metadata-cursor-${{ steps.cursor.outputs.cursor }}
+          path: homepage-output/
+          retention-days: 7
+          if-no-files-found: error
