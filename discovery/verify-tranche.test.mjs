@@ -1,0 +1,18 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import {guard,executeTranche,validateState} from './verify-tranche.mjs';
+import {SEED_SHA} from './verify-homepages.mjs';
+const state={cursor:1800,count:300,seedArtifact:18175609203,seedDigest:SEED_SHA,batchSize:50};
+const prior={id:1,title:'Homepage verifier cursor=1750',status:'completed',conclusion:'success'};
+const hist=(title,status='completed',conclusion='failure')=>({id:3,title,status,conclusion});
+test('accept exact old predecessor, current run ignored',()=>assert.deepEqual(guard(state,2,[prior,{id:2,title:'Homepage tranche cursor=1800 count=300',status:'in_progress'}]),{cursor:1800,count:300}));
+test('overlapping single-run attempts including failed rejected',()=>assert.throws(()=>guard(state,2,[prior,hist('Homepage verifier cursor=1850')])));
+test('overlapping multi-run attempts including cancelled rejected',()=>assert.throws(()=>guard(state,2,[prior,hist('Homepage tranche cursor=1750 count=100')])));
+test('reject missing predecessor or failed predecessor',()=>{assert.throws(()=>guard(state,2,[]));assert.throws(()=>guard(state,2,[{...prior,conclusion:'failure'}]))});
+test('accept exact completed multi-tranche predecessor',()=>assert.deepEqual(guard({...state,cursor:2100},2,[hist('Homepage tranche cursor=1800 count=300','completed','success')]),{cursor:2100,count:300}));
+test('reject invalid range, size, seed and malformed history',()=>{for(const s of [{cursor:1801},{count:350},{count:0},{seedDigest:'x'},{cursor:49900,count:300}])assert.throws(()=>validateState({...state,...s}));assert.throws(()=>guard(state,2,[prior,hist('Homepage tranche cursor=hi')]))});
+test('six serial 50-item batches all exact, no sleep and immutable checksums',async()=>{const tmp=await fs.mkdtemp(path.join(os.tmpdir(),'gt-tranche-'));try{const rows=Array.from({length:50000},(_,i)=>({domain:'domain'+i+'.com'}));const seen=[];let active=0;const out=path.join(tmp,'out');const manifest=await executeTranche(rows,state,out,async(r,c,n)=>{assert.equal(++active,1);seen.push(c);const selected=r.slice(c,c+n);await Promise.resolve();active--;return {records:[{domain:selected[0].domain,https_verified:true,robots_checked:true,title:'Test',url:'https://'+selected[0].domain+'/'}],skips:selected.slice(1).map(x=>({domain:x.domain})),summary:{cursor:c,next_cursor:c+n,attempted:n}}});assert.deepEqual(seen,[1800,1850,1900,1950,2000,2050]);assert.equal(manifest.verified,6);assert.equal(manifest.next_cursor,2100);assert.equal((await fs.readdir(out)).length,7);assert.equal(manifest.batches.every(b=>b.sha256sums.length===64),true);await assert.rejects(executeTranche(rows,state,out));}finally{await fs.rm(tmp,{recursive:true,force:true})}});
+test('reject missing/duplicated output of any batch before publication',async()=>{const tmp=await fs.mkdtemp(path.join(os.tmpdir(),'gt-bad-'));try{const rows=Array.from({length:50000},(_,i)=>({domain:'domain'+i+'.com'}));await assert.rejects(executeTranche(rows,state,path.join(tmp,'out'),async(r,c,n)=>({records:[],skips:Array.from({length:n},()=>({domain:'wrong.com'})),summary:{cursor:c,next_cursor:c+n,attempted:n}})));}finally{await fs.rm(tmp,{recursive:true,force:true})}});
