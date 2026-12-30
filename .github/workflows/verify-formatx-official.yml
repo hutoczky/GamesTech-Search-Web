@@ -1,0 +1,26 @@
+name: FormatX official page verification candidate
+on:
+  push:
+    branches: [formatx-index-verify-20261230]
+    paths: ['.github/workflows/verify-formatx-official.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --test discovery/verify-formatx.test.mjs
+      - run: node discovery/verify-formatx.mjs formatx-output
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-formatx-official-pages
+          path: formatx-output/
+          retention-days: 7
+          if-no-files-found: error
