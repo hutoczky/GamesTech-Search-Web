@@ -24,3 +24,5 @@ jobs:
           path: formatx-output/
           retention-days: 7
           if-no-files-found: error
+
+# Recheck known official canonical redirect only.
