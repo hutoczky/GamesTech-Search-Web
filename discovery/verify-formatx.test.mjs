@@ -30,3 +30,5 @@ test('unverified noindex/unsafe title and private DNS rejected',()=>{
  assert.equal(publicIP('169.254.169.254'),false);
  assert.equal(robotsAllowed('User-agent: *\nDisallow: /private','/private'),false);
 });
+
+test('specific known first-party recovery redirect is canonicalized; no arbitrary query',async()=>{const r=await verifySeed({...seed,url:'https://www.formatxsuite.com/'},{fetcher:async(url,_,kind)=>kind==='robots'?robots:url.hostname.startsWith('www.')?{status:302,headers:{location:'https://formatxsuite.com/?_fx_redirect_recovery=1'}}:page});assert.equal(r.status,'verified');assert.equal(r.record.url,'https://formatxsuite.com/');const e=await verifySeed(seed,{fetcher:async(url,_,kind)=>kind==='robots'?robots:{status:302,headers:{location:'https://formatxsuite.com/?arbitrary=1'}}});assert.equal(e.status,'skipped');});
