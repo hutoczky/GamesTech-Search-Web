@@ -1,0 +1,7 @@
+/* Verified result previews, only exact-page rights-cleared artwork. */
+#hits li.gt-has-preview::after{content:"";display:block;clear:both}
+#hits .gt-result-preview{float:right;width:160px;margin:0 0 .65rem 1rem}
+#hits .gt-result-preview img{display:block;width:160px;height:100px;object-fit:contain;background:var(--line);border:1px solid var(--line);border-radius:8px}
+#hits .gt-result-preview figcaption{font-size:.68rem;line-height:1.35;color:var(--soft);margin-top:.25rem;overflow-wrap:anywhere}
+#hits .gt-result-preview figcaption a{text-decoration:underline}
+@media (max-width:480px){#hits .gt-result-preview{width:104px;margin-left:.65rem}#hits .gt-result-preview img{width:104px;height:65px}}
