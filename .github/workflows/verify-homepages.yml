@@ -36,7 +36,7 @@ jobs:
           node-version: '24'
       - name: Validate bounded snapshot guards
         run: node --test discovery/verify-tranche.test.mjs
-      - name: Validate cursor and reject previously attempted batches
+      - name: Validate cursor, overlap and hard UTC daily crawl budget
         id: cursor
         env:
           CURSOR_INPUT: ${{ inputs.cursor }}
@@ -62,6 +62,8 @@ jobs:
           fi
           gh api --paginate "repos/$GITHUB_REPOSITORY/actions/workflows/verify-homepages.yml/runs?per_page=100" --jq '.workflow_runs[]|[.id,.display_title,.status,.conclusion]|@tsv' > "$RUNNER_TEMP/gt-homepage-runs.tsv"
           node discovery/verify-tranche.mjs guard "$GT_STATE_FILE" "$RUNNER_TEMP/gt-homepage-runs.tsv" "$RUN_ID"
+          gh api --paginate "repos/$GITHUB_REPOSITORY/actions/workflows/verify-homepages.yml/runs?per_page=100" --jq '.workflow_runs[]|[.id,.display_title,.status,.conclusion,.head_branch,.event,.created_at,.run_started_at]|@tsv' > "$RUNNER_TEMP/gt-budget-history.tsv"
+          node discovery/next-tranche.mjs budget "$RUNNER_TEMP/gt-budget-history.tsv" "$RUN_ID" "$CURSOR" "$COUNT"
           printf 'cursor=%s\ncount=%s\n' "$CURSOR" "$COUNT" >> "$GITHUB_OUTPUT"
       - name: Retrieve exact historical discovery seed artifact
         uses: actions/download-artifact@v4
