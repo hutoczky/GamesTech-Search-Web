@@ -7,7 +7,7 @@ on:
         description: 'Next unused zero-based cursor, exact multiples of 50 (0-49950)'
         required: true
         type: string
-        default: '1800'
+        default: '2100'
       count:
         description: 'Bounded snapshot count (50–300, multiples of 50)'
         required: true
@@ -16,7 +16,6 @@ on:
   push:
     branches: [main]
     paths:
-      - '.github/workflows/verify-homepages.yml'
       - 'discovery/homepage-cursor.json'
 permissions:
   contents: read
@@ -51,14 +50,18 @@ jobs:
         run: |
           set -Eeuo pipefail
           [[ "$RUN_ATTEMPT" == 1 ]]
-          read -r CURSOR COUNT < <(node -e 'const s=JSON.parse(require("fs").readFileSync("discovery/homepage-cursor.json"));if(!Number.isSafeInteger(s.cursor)||!Number.isSafeInteger(s.count))throw Error("state");console.log(s.cursor+" "+s.count)')
+          GT_STATE_FILE="$RUNNER_TEMP/gt-homepage-state.json"
+          export GT_STATE_FILE
+          node -e 'const fs=require("node:fs");const s=JSON.parse(fs.readFileSync("discovery/homepage-cursor.json","utf8"));if(process.env.EVENT_NAME==="workflow_dispatch"){const {CURSOR_INPUT,COUNT_INPUT}=process.env;if(!/^\d+$/.test(CURSOR_INPUT)||!/^\d+$/.test(COUNT_INPUT))throw Error("invalid dispatch inputs");s.cursor=Number(CURSOR_INPUT);s.count=Number(COUNT_INPUT)}fs.writeFileSync(process.env.GT_STATE_FILE,JSON.stringify(s));console.log("candidate cursor="+s.cursor+" count="+s.count)'
+          read -r CURSOR COUNT < <(node -e 'const s=JSON.parse(require("fs").readFileSync(process.env.GT_STATE_FILE));if(!Number.isSafeInteger(s.cursor)||!Number.isSafeInteger(s.count))throw Error("state");console.log(s.cursor+" "+s.count)')
+          printf 'GT_STATE_FILE=%s\n' "$GT_STATE_FILE" >> "$GITHUB_ENV"
           if [[ "$EVENT_NAME" == push ]]; then
             [[ "$PUSH_TITLE" == "Homepage tranche cursor=$CURSOR count=$COUNT" ]]
           else
             [[ "$CURSOR_INPUT" == "$CURSOR" && "$COUNT_INPUT" == "$COUNT" ]]
           fi
           gh api --paginate "repos/$GITHUB_REPOSITORY/actions/workflows/verify-homepages.yml/runs?per_page=100" --jq '.workflow_runs[]|[.id,.display_title,.status,.conclusion]|@tsv' > "$RUNNER_TEMP/gt-homepage-runs.tsv"
-          node discovery/verify-tranche.mjs guard discovery/homepage-cursor.json "$RUNNER_TEMP/gt-homepage-runs.tsv" "$RUN_ID"
+          node discovery/verify-tranche.mjs guard "$GT_STATE_FILE" "$RUNNER_TEMP/gt-homepage-runs.tsv" "$RUN_ID"
           printf 'cursor=%s\ncount=%s\n' "$CURSOR" "$COUNT" >> "$GITHUB_OUTPUT"
       - name: Retrieve exact historical discovery seed artifact
         uses: actions/download-artifact@v4
@@ -76,7 +79,7 @@ jobs:
           cd seed-input
           printf '%s  %s\n' 053460fc7190c309e988909d9970c1b720cd91ee1f5840fa71680b9a088f4a6c domain-seeds.jsonl 17c3f31b86b65f140ae5a53cee5d6a135f98cd4b139e12f68b120488b2a46895 summary.json 78b9fca9bef9700650b33ebea5205a9ff9004142cf5cabd6c1ce7a405c930bb9 README.txt | sha256sum -c -
           cd ..
-          node discovery/verify-tranche.mjs run discovery/homepage-cursor.json seed-input/domain-seeds.jsonl homepage-output
+          node discovery/verify-tranche.mjs run "$GT_STATE_FILE" seed-input/domain-seeds.jsonl homepage-output
       - uses: actions/upload-artifact@v4
         with:
           name: verified-homepage-tranche-cursor-${{ steps.cursor.outputs.cursor }}-count-${{ steps.cursor.outputs.count }}
