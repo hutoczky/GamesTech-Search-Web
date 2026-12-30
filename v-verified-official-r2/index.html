@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="color-scheme" content="dark light">
+  <title>GamesTech Search</title>
+  <link rel="icon" href="../v-server-71680-r1/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../v-server-71680-r1/style.css">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <script defer data-api="https://gamestech-search-api.netlify.app/" src="../v-server-71680-r1/edition.js"></script>
+  <script defer src="./verified-overlay.js"></script>
+  <script defer src="./app.js"></script>
+<style>#liveDisclosure,#liveResultDisclosure,#liveStatus{color:var(--soft);font-size:.875rem;line-height:1.4;margin:.4em 0}#liveResultToggle{color:var(--cyan);min-height:44px}#liveResults{margin-top:.5em}</style><link rel="stylesheet" href="../v-server-71680-r1/topic-demo.css"><script defer src="../v-server-71680-r1/topic-demo.js"></script></head>
+<body class="edition">
+  <svg aria-hidden="true" class="icons" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.3"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></symbol>
+      <symbol id="moon" viewBox="0 0 24 24"><path d="M20.9 14.5A9.1 9.1 0 0 1 9.5 3.1a9.1 9.1 0 1 0 11.4 11.4Z"/></symbol>
+      <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 16.5v-6h-1.6m1.6-3v.1"/></symbol>
+      <symbol id="lens" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+      <symbol id="tune" viewBox="0 0 24 24"><path d="M2 7h3m6 0h11m-20 10h11m6 0h3"/><circle cx="8" cy="7" r="3"/><circle cx="16" cy="17" r="3"/></symbol>
+      <symbol id="cross" viewBox="0 0 24 24"><path d="M5 5l14 14m0-14L5 19"/></symbol>
+      <symbol id="back" viewBox="0 0 24 24"><path d="M21 12H3m8-8-8 8 8 8"/></symbol>
+    </defs>
+  </svg>
+  <div class="sky" aria-hidden="true"><canvas id="sky"></canvas><span class="beam" id="beamLeft"></span><span class="beam" id="beamRight"></span><div class="glass"></div></div>
+  <header>
+    <nav id="modes" aria-label="Keresési mód">
+      <button data-mode="all" aria-pressed="true">Összes</button>
+      <button data-mode="titles" aria-pressed="false">Címek</button>
+      <button data-mode="text" aria-pressed="false">Szövegek</button>
+      <button data-mode="hu" aria-pressed="false">Magyar</button>
+      <button data-mode="en" aria-pressed="false">Angol</button>
+      <button data-mode="recent" aria-pressed="false">Legújabb</button>
+    </nav>
+    <div class="tools">
+      <button class="icon" id="theme" title="Világos mód" aria-label="Világos mód"><svg><use href="#sun"/></svg></button>
+      <button class="icon" id="help" title="A keresőről" aria-label="A keresőről"><svg><use href="#info"/></svg></button>
+    </div>
+  </header>
+  <main>
+    <section class="console" aria-label="GamesTech Search">
+      <h1><a href="./" id="home" aria-label="GamesTech Search – kezdőlap"><img src="../v-server-71680-r1/logo.svg" width="598" height="82" alt="GamesTech"><span><i>//</i> SEARCH</span></a></h1>
+      <form id="search" role="search" autocomplete="off">
+        <div class="bar">
+          <button type="submit" class="icon" aria-label="Keresés indítása" title="Keresés"><svg><use href="#lens"/></svg></button>
+          <input type="search" id="q" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="quickHits" enterkeyhint="search" placeholder="Keresés a GamesTech webindexben…" maxlength="160" aria-label="Keresőkifejezés" spellcheck="false">
+          <button hidden type="button" class="icon" id="clear" title="Kifejezés törlése" aria-label="Kifejezés törlése"><svg><use href="#cross"/></svg></button>
+          <kbd aria-hidden="true">/</kbd>
+          <button type="button" class="icon" id="tuner" title="Szűrők" aria-label="Szűrők" aria-expanded="false" aria-controls="filters"><svg><use href="#tune"/></svg></button>
+        </div>
+        <ul id="quickHits" role="listbox" aria-label="Javaslatok az indexből" hidden></ul>
+        <div id="filters" hidden>
+          <label>Forrás<select id="host"><option value="">Minden forrás</option></select></label>
+          <label>Nyelv<select id="lang"><option value="">Bármely nyelv</option></select></label>
+          <button id="reset" type="button">Alaphelyzet</button>
+        </div>
+        <div class="actions">
+          <button type="button" id="liveToggle" aria-pressed="false" hidden>Élő webkeresés: KI</button>
+          <button type="submit" class="primary">Keresés</button>
+          <button type="button" id="explore" title="Böngészés keresőkifejezés nélkül">Index böngészése</button>
+        </div>
+      <p id="liveDisclosure" hidden></p>
+      </form>
+      <div id="suggest">
+        <p id="prompt">Kapcsolódás a szerverindexhez…</p>
+        <div id="examples"></div>
+      </div>
+      <noscript>A felület használatához engedélyezd a JavaScriptet.</noscript>
+    </section>
+    <section id="results" aria-labelledby="summary" hidden>
+      <div class="resultHead">
+        <button id="backHome"><svg><use href="#back"/></svg>Kezdőlap</button>
+        <h2 tabindex="-1" id="summary"></h2>
+      </div>
+      <div class="options">
+        <small hidden id="local">Forrásjogok találatonként jelölve: Wikipédia CC BY-SA 4.0 · Wikidata CC0 · MDN CC BY-SA 2.5 · Mwmbl történeti CC BY-NC-SA 4.0</small>
+        <button id="liveResultToggle" aria-pressed="false" hidden>Élő webkeresés: KI</button><button id="translationView" aria-pressed="true" hidden>Magyar fordítás bekapcsolva</button>
+      </div>
+      <p id="liveResultDisclosure" hidden></p>
+      <button id="clearFilter" type="button" hidden></button>
+      <p id="correction" hidden></p>
+      <div id="liveResults" hidden><p id="liveStatus" role="status"></p><small>Élő forrás: <a href="https://mwmbl.org/" target="_blank" rel="noreferrer">Mwmbl</a> · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noreferrer">CC BY-NC-SA 4.0</a></small></div>
+      <ol id="hits"></ol>
+      <div id="empty" hidden><h3>Nincs találat a saját indexben</h3><p>Próbálj rövidebb szót, vagy állítsd vissza a szűrőket.</p><button id="allDocs">Teljes index</button></div>
+      <nav id="pager" aria-label="Lapozás"></nav>
+      
+    </section>
+    <aside aria-label="A kereső állapota">
+      <dl class="left">
+        <div><dt>Webindex</dt><dd id="connection">Betöltés…</dd></div>
+        <div><dt>Index mérete</dt><dd id="count">—</dd></div>
+      </dl>
+      <dl class="right">
+        <div class="sourceBox"><dt>Lefedettség</dt><dd><button id="sourceMenu" aria-label="Lefedettség és indexelt webhelyek" aria-haspopup="dialog"><span id="sources">—</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></svg></button></dd></div>
+        <div><dt>Keresési idő</dt><dd id="speed">—</dd></div>
+      </dl>
+    </aside>
+    <p class="sr" id="status" role="status"></p>
+  </main>
+  <dialog id="catalog" aria-labelledby="domainsTitle">
+    <button class="icon" id="closeCatalog" aria-label="Forráslista bezárása"><svg><use href="#cross"/></svg></button>
+    <h2 id="domainsTitle">Lefedettség</h2>
+    <p>A saját indexben szereplő webhelyek. Ez nem a teljes internet lefedettsége.</p><p id="benchmarkInfo">Mért célwebhely-találati arány: 10/24 (42%). A 2026. december 29-i minta 24 előre rögzített, különböző témájú keresésből állt; siker, ha a Mwmbl első 10 találatában szerepelt egy előre meghatározott célwebhely. Négy lekérdezés hálózati hibával zárult; ezek is beleszámítanak. Ez nem egy általános találati minőségi vagy internetlefedettségi százalék.</p>
+    <div id="domainItems"></div>
+  </dialog>
+  
+  <dialog id="about" aria-labelledby="aboutTitle">
+    <button id="close" class="icon" aria-label="Bezárás"><svg><use href="#cross"/></svg></button>
+    <h2 id="aboutTitle">GamesTech Search</h2>
+    <p id="scope"></p>
+    <p>A lekérdezést a GamesTech szerverindex végzi. A saját index és a bekapcsolt külső forrás keresése egy közös találati listában jelenik meg. A külső index nem jelenti az oldalak aktuális elérhetőségének ellenőrzését. A találatokat a szavak gyakorisága és helye szerint rendezi. A címben talált szavak többet érnek.</p>
+    <p>A keresés ékezet nélkül is működik. Négy betűtől hosszabb szóalakokat is keresünk. Pontos kifejezéshez használj idézőjelet, például <strong>"ötödik bolygó"</strong>. Egyetlen forráshoz írd be a <strong>site:hu.wikipedia.org</strong> szűrőt. A „Legújabb” az indexelés idejét követi.</p>
+    <p>A <kbd>/</kbd> a keresőmezőre ugrik. A <kbd>↑</kbd> és a <kbd>↓</kbd> a javaslatok között lépked. Az <kbd>Esc</kbd> bezárja a javaslatokat, a szűrőket vagy visszavisz a kezdőlapra.</p>
+    <p id="translationHelp"></p><p>Szervertechnológia: <a href="https://sqlite.org/copyright.html" rel="noreferrer">SQLite</a> · <a href="https://github.com/nodejs/node/blob/main/LICENSE" rel="noreferrer">Node.js</a> · <a href="https://github.com/netlify/primitives" rel="noreferrer">Netlify Blobs (MIT)</a>.</p>
+  </dialog>
+</body>
+</html>
