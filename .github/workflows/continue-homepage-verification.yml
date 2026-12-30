@@ -5,7 +5,8 @@ on:
     types: [completed]
     branches: [main]
   schedule:
-    - cron: '7,17,27,37,47,57 * * * *'
+    - cron: '3,18,33,48 0 * * *'
+    - cron: '17 1,2,3,4 * * *'
   workflow_dispatch:
   push:
     branches: [main]
@@ -18,7 +19,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   dispatch:
-    if: false && github.repository == 'hutoczky/GamesTech-Search-Web' && (github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.head_branch == 'main'))
+    if: github.repository == 'hutoczky/GamesTech-Search-Web' && (github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.head_branch == 'main'))
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
@@ -36,8 +37,8 @@ jobs:
         shell: bash
         run: |
           set -Eeuo pipefail
-          gh api --paginate "repos/$GITHUB_REPOSITORY/actions/workflows/verify-homepages.yml/runs?per_page=100" --jq '.workflow_runs[]|[.display_title,.status,.conclusion,.head_branch,.event]|@tsv' > "$RUNNER_TEMP/gt-tranche-history.tsv"
-          node discovery/next-tranche.mjs "$RUNNER_TEMP/gt-tranche-history.tsv" > "$RUNNER_TEMP/gt-next-tranche.json"
+          gh api --paginate "repos/$GITHUB_REPOSITORY/actions/workflows/verify-homepages.yml/runs?per_page=100" --jq '.workflow_runs[]|[.id,.display_title,.status,.conclusion,.head_branch,.event,.created_at,.run_started_at]|@tsv' > "$RUNNER_TEMP/gt-tranche-history.tsv"
+          node discovery/next-tranche.mjs select "$RUNNER_TEMP/gt-tranche-history.tsv" > "$RUNNER_TEMP/gt-next-tranche.json"
           cat "$RUNNER_TEMP/gt-next-tranche.json"
           read -r STATUS CURSOR COUNT < <(node -e 'const s=require(process.argv[1]);console.log(s.status,s.cursor??0,s.count??0)' "$RUNNER_TEMP/gt-next-tranche.json")
           [[ "$STATUS" == ready ]] || exit 0
