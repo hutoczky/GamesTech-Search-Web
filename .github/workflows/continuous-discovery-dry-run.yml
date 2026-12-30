@@ -25,5 +25,7 @@ jobs:
         run: |
           set -Eeuo pipefail
           gh api --paginate "repos/$GITHUB_REPOSITORY/actions/workflows/verify-homepages.yml/runs?per_page=100" --jq '.workflow_runs[]|[.display_title,.status,.conclusion,.head_branch,.event]|@tsv' > "$RUNNER_TEMP/gt-history.tsv"
-          node discovery/next-tranche.mjs "$RUNNER_TEMP/gt-history.tsv"
-          node discovery/verify-tranche.mjs guard discovery/homepage-cursor.json <(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/workflows/verify-homepages.yml/runs?per_page=100" --jq '.workflow_runs[]|[.id,.display_title,.status,.conclusion]|@tsv' | grep -v 'Homepage tranche cursor=1800 count=300') 0
+          node discovery/next-tranche.mjs "$RUNNER_TEMP/gt-history.tsv" > "$RUNNER_TEMP/gt-next.json"
+          cat "$RUNNER_TEMP/gt-next.json"
+          node -e 'const fs=require("node:fs");const r=require(process.argv[1]),s=require(process.argv[2]);if(r.status!=="ready")throw Error("no next tranche");s.cursor=r.cursor;s.count=r.count;fs.writeFileSync(process.argv[3],JSON.stringify(s))' "$RUNNER_TEMP/gt-next.json" "$GITHUB_WORKSPACE/discovery/homepage-cursor.json" "$RUNNER_TEMP/gt-next-state.json"
+          node discovery/verify-tranche.mjs guard "$RUNNER_TEMP/gt-next-state.json" <(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/workflows/verify-homepages.yml/runs?per_page=100" --jq '.workflow_runs[]|[.id,.display_title,.status,.conclusion]|@tsv') 0
