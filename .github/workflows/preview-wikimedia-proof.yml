@@ -13,6 +13,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
+      - name: Install bounded raster conversion tool
+        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends imagemagick
       - name: Collect source-authorized previews only
         run: |
           command -v convert
