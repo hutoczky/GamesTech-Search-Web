@@ -1,0 +1,29 @@
+name: Continuous discovery dry-run proof
+on:
+  push:
+    branches: [continuous-discovery-verify-20261230]
+    paths: ['.github/workflows/continuous-discovery-dry-run.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --test discovery/next-tranche.test.mjs
+      - name: Test against actual workflow history, read only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          gh api --paginate "repos/$GITHUB_REPOSITORY/actions/workflows/verify-homepages.yml/runs?per_page=100" --jq '.workflow_runs[]|[.display_title,.status,.conclusion,.head_branch,.event]|@tsv' > "$RUNNER_TEMP/gt-history.tsv"
+          node discovery/next-tranche.mjs "$RUNNER_TEMP/gt-history.tsv"
+          node discovery/verify-tranche.mjs guard discovery/homepage-cursor.json <(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/workflows/verify-homepages.yml/runs?per_page=100" --jq '.workflow_runs[]|[.id,.display_title,.status,.conclusion]|@tsv' | grep -v 'Homepage tranche cursor=1800 count=300') 0
