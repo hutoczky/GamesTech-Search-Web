@@ -1,11 +1,19 @@
-# GamesTech Search – szerveroldali kereső
+# GamesTech Search – független szerveroldali kereső
 
-A kereső felülete GitHub Pages-en, az önálló szerveroldali kereső API a külön, díjmentes Netlify projektben működik. A böngésző nem tölti le a keresőindexet és nem futtat keresési adatbázist. A négy mintatéma forgatható interaktív 3D bemutató, nem keresőkifejezés.
+[Élő keresőfelület](https://hutoczky.github.io/GamesTech-Search-Web/)
 
-71 680 kereshető rekord, 60 055 regisztrált domain. Források: 11 436 MDN angol cím- és kategóriaadat (Mozilla Contributors, [CC BY-SA 2.5](https://creativecommons.org/licenses/by-sa/2.5/), forráscommit b2fffe0449f6163d7fdb1d66e0169eab93b9c5f3), 109 Wikipédia-részlet (CC BY-SA 4.0), 80 Wikidata CC0 rekord, 2 ellenőrzött hivatalos kezdőlap, 60 053 Mwmbl 2026-12-01-i történeti cím/URL-jelölt ([CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)). A 61 korábbi szerkesztett magyar fordítás megmaradt. Nem a teljes web, nem az oldalak teljes másolata, a történeti jelöltek aktuális elérhetősége nincs ellenőrizve.
+A felület GitHub Pages-en, az önálló szerveroldali kereső API külön Netlify Free projektben működik. A böngésző nem tölti le a keresőadatbázist. A négy mintatéma forgatható interaktív 3D bemutató, nem keresőkifejezés.
 
-Az élő külső keresés alapból bekapcsolva, a keresőmező mellett tájékoztatással, könnyen kikapcsolható. Csak kifejezett kereséskor kerül a lekérdezés a Mwmbl külső indexhez; a találatok a saját találatokkal együtt, jelölt forrásokkal látszanak. A szolgáltatás korlátozott, havi legfeljebb 900 külső lekérdezést engedő szerveroldali védelem és a tárhelyszolgáltató ingyenes kerete mellett. A saját találatok a külső szolgáltatás hibája esetén is megmaradnak, amíg az API elérhető.
+## Saját index és források
 
-A 2026-12-29-i korábbi 24 előre rögzített Mwmbl célwebhelyteszt 10/24 (42%, 4 hálózati hibával együtt): ez a korábbi minta, nem általános találati minőségi vagy teljes web-lefedettségi érték. A GitHub-hostolt domainfelfedezés külön folyamatosan fut, ellenőrzött kezdőlapokat és metaadatokat gyűjt.
+Az aktuális, tényleges rekord- és domainszámot az élő felület szerveroldali indexstatisztikája mutatja. A saját index MDN cím- és kategóriaadatokat (Mozilla Contributors, [CC BY-SA 2.5](https://creativecommons.org/licenses/by-sa/2.5/), forráscommit b2fffe0449f6163d7fdb1d66e0169eab93b9c5f3), Wikipédia-részleteket ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)), Wikidata CC0 rekordokat, ellenőrzött hivatalos kezdőlapokat és 60 053 Mwmbl 2026-12-01-i történeti cím/URL-jelöltet ([CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)) tartalmaz. A 61 szerkesztett magyar fordítás megmaradt.
 
-Aktuális kiadás: v-server-71680-r1/
+A GitHub-hostolt független domainfelderítés ellenőrzött HTTPS-kezdőlapokat és tényszerű metaadatokat gyűjt a Common Crawl Web Graph történeti domainjelöltjeiből. A robots-szabályokat tiszteletben tartva naponta legfeljebb 1200 domain ellenőrzését indítja. A történeti jelölt nem ellenőrzött élő oldal, a saját index nem a teljes internet és nem a Google indexe.
+
+## Egyetlen találati lista
+
+Alapértelmezésben az élő külső keresés be van kapcsolva, a keresőmező mellett kikapcsolható. Csak kifejezett, jogosult kereséskor küld a szerver keresőkifejezést a Mwmbl külső indexhez. Ha a saját és a Mwmbl találatokból összesen háromnál kevesebb egyedi találat érkezik, és az adatvédelmi és kvótaellenőrzés engedi, a szerver a FreeSerp Global külső indexet is megkérdezheti. A külső találatok jelölt forrással ugyanabban a listában jelennek meg; nem minősülnek az oldal élő elérhetőségének független ellenőrzésének.
+
+Külső szolgáltatói adatkezelésre a szolgáltatók saját feltételei vonatkoznak. A szerver külön, havonta legfeljebb 900 Mwmbl- és 300 FreeSerp-lekérdezést engedő védelemmel működik. Külső hiba esetén a már elérhető saját találatok megmaradnak; nincs fizetett rangsorolás vagy előresorolás.
+
+Aktuális felületi kiadás: v-verified-freeserp-r4/
